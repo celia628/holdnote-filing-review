@@ -1,0 +1,190 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#112f35"><title>持仓手记 · 财报复核台</title><style>:root{font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color:#183135;background:#f2f5f4;font-size:16px;line-height:1.6;--accent:#116b5d;--line:#d6e2df}*{box-sizing:border-box}body{margin:0}.wrap{width:min(1100px,92%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}.bar,.brand,nav,.report,.actions,.examples,.row{display:flex;align-items:center}.bar{justify-content:space-between;height:66px}.brand{font-weight:800;font-size:20px;gap:9px}.brand i{font:700 19px/32px Georgia,serif;background:#15453f;color:#fff;text-align:center;border-radius:9px;width:32px}.bar nav{gap:24px}a{color:var(--accent);text-underline-offset:4px}nav a{text-decoration:none;font-weight:600}.intro{padding:32px 0 18px}h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}.intro p,.minor,label,small{color:#506663}.report{border-radius:16px;background:#163d42;color:white;justify-content:space-between;padding:22px 30px;margin-bottom:18px;gap:20px}.report h2{font-size:29px;margin:0}.report h2 span{font:500 14px monospace;color:#bcddd6}.report small,.report p,.report label{color:#d4e7e4}.report p{margin:0}.report select{min-width:185px}.report small{display:block;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(270px,1fr);gap:18px;align-items:start}.card{padding:22px 24px;background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}h2{font-size:21px}h3{font-size:16px}label,.minor{font-size:14px}label{display:block}textarea,input,select{font:inherit;color:inherit;background:#f8faf9;border:1px solid #b8c9c5;border-radius:7px;padding:9px 12px;width:100%}.report select{color:#183135;margin:3px 0}textarea{resize:vertical;margin-top:6px}button{font:600 15px/1.3 inherit;font-family:inherit;font-size:15px;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:white;font-weight:650}button:disabled{opacity:.55;cursor:default}.examples{gap:6px;flex-wrap:wrap;margin:8px 0 18px}.examples button,.light{color:#285a52;background:#eaf3ef;font-size:14px;padding:7px 11px}.actions{gap:10px;flex-wrap:wrap}.minor{font-weight:400}#msg:not(:empty){background:#fff3dc;border-radius:7px;padding:8px 12px;margin-top:12px}.row{justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;gap:8px}.metric strong{font:600 21px/1.3 'IBM Plex Mono',Consolas,monospace}.bars{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:115px}.bars i{height:5px;background:#287b6d;border-radius:3px}.bars i+i{background:#abc5be}#snapshot{margin:10px 0}.item,fieldset{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:9px}fieldset label{margin-bottom:5px}.planline,.pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.planline select{min-width:0}.badge{display:inline-block;font-size:14px;color:#125e50;background:#e2f2e9;border-radius:5px;padding:2px 8px}.bad{background:#ffe8db;color:#8e401b}.unknown{background:#eeeef3;color:#565469}details summary{cursor:pointer;font-weight:600}details p{margin-top:8px}#records article{border-top:1px solid var(--line);padding:13px 0}#records button{margin-top:5px}#history{scroll-margin:16px}footer{font-size:13px;color:#58716c;padding:8px 0 30px}button:focus-visible,a:focus-visible{outline:3px solid #d7a939;outline-offset:2px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:17px}.report{padding:16px;flex-wrap:wrap}.report select{min-width:140px}.bar nav{gap:12px}.intro{padding-top:20px}}
+.model-panel{padding-top:12px;margin-top:12px;border-top:1px solid #d6e2df}.model-panel summary{color:#285a52;font-size:14px}.model-panel input[type=file]{font-size:13px}
+</style></head><body>
+<header><div class="wrap bar"><div class="brand"><i aria-hidden="true">研</i> 持仓手记</div><nav><a href="#workspace">复核台</a><a href="#history">我的记录</a></nav></div></header>
+<main class="wrap" id="workspace"><div class="intro"><h1>持仓逻辑复核</h1><p>新财报公布后，用原始数据重新检查你的持有理由。</p></div>
+<section class="report"><div><small>当前研究标的</small><h2>同花顺 <span>300033.SZ</span></h2><p>半年度报告 · 合并口径 · 人民币</p></div><div><label for="period">核验资料</label><select id="period"><option value="2026">2026 年半年报</option><option value="2025">2025 年半年报</option></select><small id="asof"></small></div></section>
+<div class="layout"><div class="maincol"><section class="card"><h2>我的持有理由</h2><label for="thesis">写下希望用这次披露检验的观点</label><textarea id="thesis" maxlength="500" rows="3"></textarea><div class="examples" id="examples"></div><div class="actions"><button id="plan">拆解观点</button><span id="engine" class="minor"></span></div><p id="msg" role="status"></p><div id="planner"></div></section><section class="card" id="results" hidden></section></div>
+<aside><section class="card"><h2>报告速览</h2><p class="minor">当期与上年同期 · 亿元</p><div id="snapshot"></div><a id="source" target="_blank" rel="noopener">打开披露原文 ↗</a></section>
+<details class="card"><summary>测算我的持仓</summary><p class="minor">选填，同一时点的自填快照。金额不发送给模型。</p><div class="pos"><label>持股数<input type="number" id="shares" min="0"></label><label>参考价（元）<input type="number" id="price" min="0" step="any"></label><label>每股成本（元）<input type="number" id="cost" min="0" step="any"></label><label>组合总资产（元）<input type="number" id="assets" min="0" step="any"></label></div><output id="position"></output></details></aside></div>
+<section class="card" id="history"><h2>我的复核记录</h2><p class="minor">确认的记录保存在当前浏览器，可带回原观点对照下一份报告。</p><div id="records"></div></section></main><footer class="wrap">持仓手记 · 研究记录仅供核验披露信息</footer><script type="module">const report = {
+  issuer:'同花顺', ticker:'300033.SZ', period:'2026 年上半年', previous:'2025 年上半年', asOf:'2026-08-22',
+  url:'https://disc.static.szse.cn/disc/disk03/finalpage/2026-08-22/4d4745be-20ff-469b-b52e-f842e801471b.PDF'
+};
+// Amounts are RMB, taken from the same filing's comparative columns.
+const facts = {
+  revenue:{title:'营业收入',current:2645653616.14,prior:1779405283.66,page:7},
+  profit:{title:'归母净利润',current:952305441.14,prior:501859087.71,page:7},
+  cash:{title:'经营活动现金流量净额',current:2219388283.46,prior:1140990958.59,page:7},
+  research:{title:'研发投入',current:659089355.77,prior:580695229.82,page:16},
+  ad:{title:'广告及互联网推广服务收入',current:1062306281.22,reportedGrowth:65.77,page:17},
+  software:{title:'软件销售及维护收入',current:129780699.13,reportedGrowth:17.18,page:17},
+  leadership:{title:'同行市场份额',page:null},
+  uncovered:{title:'其他待核实指标',page:null}
+};
+const examples=['营收还在增长，研发投入也在增加。','我原先认为软件销售增速超过广告业务。','我看重经营现金流，但还想知道市场份额是否领先。'];
+const training={
+ revenue:['公司营收是否增长','主营收入持续增加','营业额变大','全年销售规模扩大','收入端是否承压','公司赚到更多营收'],
+ profit:['利润表现有没有改善','归母净利下滑','公司盈利持续增长','归属于股东的收益','赚钱能力改善'],
+ cash:['经营现金流改善','经营活动带来的现金增加','现金流净额下滑','企业回款与经营现金','实际收到的钱更多'],
+ research:['研发投入继续增长','公司对研发花费更多','技术研究支出收缩','研发经费是否减少','创新投入增加'],
+ ad:['广告业务增速提升','广告推广收入','互联网推广营收增长','广告商业化增长'],
+ software:['软件销售及维护收入','软件服务营收增长','软件维护增速','软件销售表现'],
+ leadership:['行业地位是否领先','同行排名提升','市场份额增长','竞争对手市场占有率']
+};
+function grams(text){
+ const chars=Array.from(text.replace(/[^\p{L}\p{N}]/gu,''));
+ return new Set(chars.flatMap((c,i)=>[c,...(i+1<chars.length?[c+chars[i+1]]:[])]));
+}
+// Nearest examples with character TF-IDF features. Threshold rejects unfamiliar topics.
+const corpus=Object.entries(training).flatMap(([id,items])=>items.map(t=>({id,t:grams(t)})));
+const idf=new Map();
+for(const {t} of corpus)for(const g of t) idf.set(g,(idf.get(g)||0)+1);
+function similarity(a,b){
+ let dot=0,left=0,right=0;
+ for(const g of new Set([...a,...b])){
+  const w=(1+Math.log((corpus.length+1)/(1+(idf.get(g)||0))))**2;
+  if(a.has(g))left+=w;if(b.has(g))right+=w;if(a.has(g)&&b.has(g))dot+=w;
+ }
+ return dot/Math.sqrt(left*right)||0;
+}
+function retrieve(text){
+ const scores=new Map();
+ for(const fragment of text.split(/[，。！？；、但也且和与]/u).filter(Boolean))
+  for(const row of corpus)scores.set(row.id,Math.max(scores.get(row.id)||0,similarity(grams(fragment),row.t)));
+ const ranked=[...scores].sort((a,b)=>b[1]-a[1]);
+ return ranked.filter(([,v])=>v>=0.16&&v>=ranked[0][1]*0.38).slice(0,4).map(([id])=>id);
+}
+function growth(f){
+ if(!f||!Number.isFinite(f.current))return null;
+ if(Number.isFinite(f.reportedGrowth))return f.reportedGrowth;
+ if(!Number.isFinite(f.prior)||f.prior<=0)return null;
+ return (f.current/f.prior-1)*100;
+}
+const directions={up:'同比增加',down:'同比减少',faster:'同比增速高于',slower:'同比增速低于',unknown:'需补充证据或核验条件'};
+function inferPlan(text){
+ const ids=retrieve(text);
+ const cmp=/超过|快于|高于|落后于|慢于|低于/.exec(text);
+ if(cmp){
+  const a=retrieve(text.slice(0,cmp.index))[0],b=retrieve(text.slice(cmp.index+cmp[0].length))[0];
+  if(a&&b&&a!==b)return [{id:a,op:/落后|慢|低/.test(cmp[0])?'slower':'faster',other:b}];
+ }
+ return (ids.length?ids:['uncovered']).map(id=>({id,op:['leadership','uncovered'].includes(id)||/明年|未来|加速|占比|翻倍|%|不再|没有|不增长|是否|[?？]/.test(text)?'unknown':/减少|下滑|收缩|下降/.test(text)?'down':/增长|增加|扩大|改善|上升/.test(text)?'up':'unknown'}));
+}
+function validPlan(plan){
+ return Array.isArray(plan)&&plan.length>0&&plan.length<=7&&plan.every(p=>p&&Object.hasOwn(facts,p.id)&&Object.hasOwn(directions,p.op)&&(!['slower','faster'].includes(p.op)||(Object.hasOwn(facts,p.other)&&p.other!==p.id)));
+}
+function evaluate(plan, dataset=facts){
+ if(!validPlan(plan))throw Error('请先确认有效的核验条件');
+ return plan.map(p=>{
+  const val=growth(dataset[p.id]), comparative=['slower','faster'].includes(p.op);
+  const target=comparative?growth(dataset[p.other]):0;
+  const label=facts[p.id].title+' · '+directions[p.op]+(comparative?' '+facts[p.other].title:'');
+  if(val===null||target===null||p.op==='unknown')return {...p,label,status:'证据不足',note:p.id==='leadership'?'当前资料缺少同口径的行业总量与可比公司数据。':'需明确核验条件，或补充可比期间与数据。'};
+  const delta=val-target;
+  const support=p.op==='up'||p.op==='faster'?delta>0:delta<0;
+  return {...p,label,status:support?'获得支持':'出现反证',note:facts[p.id].title+'同比 '+val.toFixed(2)+'%'+(comparative?'，'+facts[p.other].title+'同比 '+target.toFixed(2)+'%':'')+'。仅覆盖本报告期。'};
+ });
+}
+function exposure(shares,price,cost,assets){
+ if([shares,price].some(x=>typeof x!=='number'||!Number.isFinite(x)||x<0)||price===0)return null;
+ const value=shares*price;
+ return {value,weight:Number.isFinite(assets)&&assets>0&&assets>=value?value/assets:null,pnl:Number.isFinite(cost)&&cost>=0?shares*(price-cost):null};
+}
+const tradeRequest=text=>/该不该买|能不能买|是否买入|该不该卖|建议.{0,3}(买入|补仓|卖出)|目标价|买卖点|必涨|保证收益|要不要.{0,3}(买|卖|补仓)/.test(text);
+
+
+const periods={
+ '2026':{...report,facts},
+ '2025':{...report,asOf:'2025-08-23',period:'2025 年上半年',previous:'2024 年上半年',url:'https://static.cninfo.com.cn/finalpage/2025-08-23/1224560447.PDF',facts:{
+ revenue:{...facts.revenue,current:1779405283.66,prior:1389443967.18},
+ profit:{...facts.profit,current:501859087.71,prior:362892634.66},
+ cash:{...facts.cash,current:1140990958.59,prior:304316414.49}
+ }}};
+
+
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const amount=value=>value.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rowsKey='holdnote.records.v1',draftKey='holdnote.draft.v1';
+function read(key,base){try{return JSON.parse(localStorage.getItem(key))??base;}catch{return base;}}
+let historyRows=read(rowsKey,[]);if(!Array.isArray(historyRows))historyRows=[];
+let plan=[],results=[],mode='',available=false,parent=null,revision=0;
+let webModel=null;
+const selected=()=>periods[$('period').value];
+function draft(){try{localStorage.setItem(draftKey,JSON.stringify({text:$('thesis').value,period:$('period').value,parent}));}catch{$('msg').textContent='浏览器无法保存草稿。';}}
+function invalidate(){revision++;plan=[];results=[];$('planner').replaceChildren();$('results').hidden=true;$('msg').textContent='';$('plan').disabled=false;draft();}
+function showSnapshot(){
+ const data=selected();$('asof').textContent='披露资料日期 '+data.asOf;$('source').href=data.url+'#page=7';
+ $('snapshot').innerHTML=['revenue','profit','cash'].map(id=>{
+ const f=data.facts[id],max=Math.max(f.current,f.prior);
+ return '<div class="metric row"><div><small>'+f.title+'</small><br><strong>'+amount(f.current/1e8)+'</strong><small> / '+amount(f.prior/1e8)+'</small></div><div class="bars" aria-hidden="true"><i style="width:'+f.current/max*100+'%"></i><i style="width:'+f.prior/max*100+'%"></i></div></div>';}).join('');
+}
+function opt(dict,sel){return Object.entries(dict).map(([v,s])=>'<option value="'+v+'" '+(v===sel?'selected':'')+'>'+esc(typeof s==='object'?s.title:s)+'</option>').join('');}
+function showPlan(){
+ const root=$('planner');
+ root.innerHTML='<hr><h3>确认要核验的条件</h3><p class="minor">'+esc(mode)+' · 可以调整指标、方向和比较对象。</p>'+plan.map((p,i)=>'<fieldset><legend>条件 '+(i+1)+'</legend><div class="planline"><label>指标<select data-i="'+i+'" data-k="id">'+opt(facts,p.id)+'</select></label><label>判断条件<select data-i="'+i+'" data-k="op">'+opt(directions,p.op)+'</select></label></div>'+(['faster','slower'].includes(p.op)?'<label>比较对象<select data-i="'+i+'" data-k="other">'+opt(facts,p.other)+'</select></label>':'')+'<button class="light" data-drop="'+i+'">移除</button></fieldset>').join('')+'<div class="actions"><button id="run">确认条件并核验证据</button><button class="light" id="add">添加条件</button></div>';
+ root.querySelectorAll('select').forEach(el=>el.onchange=()=>{const p=plan[+el.dataset.i];p[el.dataset.k]=el.value;if(['faster','slower'].includes(p.op)&&(!p.other||p.other===p.id))p.other=Object.keys(facts).find(id=>id!==p.id);showPlan();$('results').hidden=true;});
+ root.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{plan.splice(+b.dataset.drop,1);showPlan();$('results').hidden=true;});
+ $('add').disabled=plan.length>=7;$('add').onclick=()=>{plan.push({id:'revenue',op:'unknown'});showPlan();$('results').hidden=true;};
+ $('run').disabled=!validPlan(plan);$('run').onclick=()=>{results=evaluate(plan,selected().facts);showResults();};
+}
+function sourceItem(id){
+ const ds=selected(),f=ds.facts[id];
+ if(!f||!f.page)return '<p class="minor">'+esc(facts[id].title)+' · 当前资料集没有可定位的数值。</p>';
+ return '<p><b>'+esc(f.title)+'</b><br>'+ds.period+' '+amount(f.current)+' 元<br>'+(Number.isFinite(f.prior)?ds.previous+' '+amount(f.prior)+' 元':'报告直接披露同比 '+f.reportedGrowth+'%')+'<br><a href="'+ds.url+'#page='+f.page+'" target="_blank" rel="noopener">报告第 '+f.page+' 页 · '+(id==='ad'||id==='software'?'分产品与服务':'公司口径')+' ↗</a></p>';
+}
+function showResults(){
+ const node=$('results');node.hidden=false;
+ node.innerHTML='<h2>证据复核</h2><p class="minor">'+selected().period+' · 依据已确认的条件逐项比较</p>'+results.map(r=>'<article class="item"><span class="badge '+(r.status==='获得支持'?'':r.status==='出现反证'?'bad':'unknown')+'">'+r.status+'</span><h3>'+esc(r.label)+'</h3><p>'+esc(r.note)+'</p><details><summary>核对原始字段</summary>'+sourceItem(r.id)+(r.other&&['faster','slower'].includes(r.op)?sourceItem(r.other):'')+'</details></article>').join('')+'<label for="note">我的修订与下期观察点</label><textarea maxlength="1000" id="note" rows="2" placeholder="哪些判断需要保留或修订？"></textarea><button id="save">确认并保存记录</button><p id="saved" role="status"></p>';
+ $('save').onclick=()=>{const row={id:crypto.randomUUID(),time:new Date().toISOString(),parent,thesis:$('thesis').value.trim(),period:$('period').value,mode,results,note:$('note').value.trim(),source:selected().url};try{const current=read(rowsKey,[]);const next=[row,...(Array.isArray(current)?current:[])];localStorage.setItem(rowsKey,JSON.stringify(next));historyRows=next;parent=row.id;draft();$('save').disabled=true;$('saved').textContent='已保存，可在「我的记录」中继续复核。';showHistory();}catch{$('saved').textContent='本地存储不可用，记录未保存。';}};
+ node.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showHistory(){
+ $('records').innerHTML=historyRows.length?historyRows.map((r,i)=>'<article><small>'+esc(periods[r.period]?.period)+' · '+esc(new Date(r.time).toLocaleString('zh-CN'))+(r.parent?' · 历史观点更新':'')+'</small><h3>'+esc(r.thesis)+'</h3><p>'+esc(r.results.map(x=>x.label+'（'+x.status+'）').join('、'))+'</p><details><summary>查看保存的证据与笔记</summary>'+r.results.map(x=>'<p>'+esc(x.note)+'</p>').join('')+'<p>'+esc(r.note||'未填写额外笔记')+'</p><a href="'+esc(periods[r.period]?.url)+'" target="_blank" rel="noopener">原报告 ↗</a></details><button class="light" data-resume="'+i+'">带回原观点复核</button></article>').join(''):'<p>尚无已确认的复核记录。</p>';
+ $('records').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=historyRows[+b.dataset.resume];parent=r.id;$('thesis').value=r.thesis;invalidate();showSnapshot();plan=r.results.map(({id,op,other})=>({id,op,other}));mode='已恢复历史条件';showPlan();$('workspace').scrollIntoView();});
+}
+async function makePlan(useLocal=false){
+ const text=$('thesis').value.trim();invalidate();
+ if(text.length<2||tradeRequest(text)){ $('msg').textContent=text.length<2?'请写一句可核验的公司经营观点。':'请将交易问题改写为能用披露资料核验的经营观点，例如「营业收入同比增长」。';return;}
+ const token=revision;$('plan').disabled=true;
+ try{
+ if(webModel&&!useLocal){
+ $('msg').textContent='Qwen 正在浏览器中拆解观点…';
+ const generated=await webModel.browserPlan(text);
+ if(token!==revision)return;plan=generated;mode='Qwen2.5 · 浏览器推理';
+ }else if(available&&!useLocal){
+ $('msg').textContent='模型正在拆解这条观点…';
+ const response=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thesis:text}),signal:AbortSignal.timeout(65000)});
+ if(!response.ok)throw Error();const data=await response.json();if(!validPlan(data.plan))throw Error();
+ if(token!==revision)return;plan=data.plan;mode=data.mode;
+ }else{plan=inferPlan(text);mode='本地文本检索草案';}
+ $('msg').textContent='';showPlan();
+ }catch{if(token!==revision)return;$('msg').textContent='模型调用失败，尚未生成条件。';const b=document.createElement('button');b.className='light';b.textContent='改用本地检索';b.onclick=()=>makePlan(true);$('msg').append(b);}
+ finally{if(token===revision)$('plan').disabled=false;}
+}
+$('plan').onclick=()=>makePlan();
+$('thesis').oninput=()=>{parent=null;invalidate();};
+$('period').onchange=()=>{invalidate();showSnapshot();};
+examples.forEach((t,i)=>{const b=document.createElement('button');b.textContent=['经营增长','业务增速对比','现金流与地位'][i];b.onclick=()=>{parent=null;$('thesis').value=t;invalidate();};$('examples').append(b);});
+for(const id of ['shares','price','cost','assets'])$(id).oninput=()=>{
+ const args=['shares','price','cost','assets'].map(k=>$(k).value===''?null:Number($(k).value));const p=exposure(...args);
+ $('position').textContent=p?'参考市值 '+amount(p.value)+' 元 · 权重 '+(p.weight===null?'待补有效总资产':(100*p.weight).toFixed(1)+'%')+' · 浮动盈亏 '+(p.pnl===null?'待填成本':amount(p.pnl)+' 元')+'（未计税费和分红）':'请填有效股数与参考价。';};
+const restored=read(draftKey,{});$('period').value=Object.hasOwn(periods,restored?.period)?restored.period:'2026';$('thesis').value=restored?.text??examples[1];parent=restored?.parent??null;
+showSnapshot();showHistory();$('engine').textContent='本地文本检索可用';
+if(location.protocol!=='file:')fetch('/api/health',{signal:AbortSignal.timeout(2000)}).then(r=>r.json()).then(s=>{available=s.llm===true;if(available)$('engine').textContent=s.label+' · 模型拆解';}).catch(()=>{});
+if(location.protocol!=='file:'){
+ const panel=document.createElement('details');panel.className='model-panel';
+ panel.innerHTML='<summary>启用浏览器大模型</summary><p class="minor">Qwen2.5 在本机处理观点。首次使用下载约 491 MB，建议使用桌面版 Chrome 或 Edge。快速检索可立即体验。</p><div class="actions"><button class="light" id="downloadModel">下载并启用 Qwen</button><label>或选择 Q4_K_M 权重 <input type="file" id="localWeights" accept=".gguf"></label></div><p class="minor" id="modelState" role="status"></p>';
+ $('planner').before(panel);
+ async function activate(file){
+  const controls=[$('downloadModel'),$('localWeights')];controls.forEach(x=>x.disabled=true);
+  const notify=t=>$('modelState').textContent=t;
+  try{notify('准备推理环境…');const mod=await import('./browser-model.mjs');await mod.prepare(file,notify);webModel=mod;
+   notify('模型已就绪。点击「拆解观点」运行。');$('engine').textContent='Qwen2.5 · 浏览器推理';}
+  catch(e){notify(e.message||'模型未能启动，可使用快速检索。');controls.forEach(x=>x.disabled=false);}
+ }
+ $('downloadModel').onclick=()=>activate();$('localWeights').onchange=e=>{if(e.target.files[0])activate(e.target.files[0]);};
+}
+</script></body></html>

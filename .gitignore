@@ -1,0 +1,6 @@
+.runtime/
+.env
+.env.*
+*.log
+node_modules/
+.qa/

@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {growth,evaluate,exposure,validPlan,inferPlan,tradeRequest,examples} from './dist/review.mjs';
+import {periods} from './dist/archive.mjs';
+test('反证：软件销售增速落后于广告；保留两个字段',()=>{const p=inferPlan(examples[1]);assert.deepEqual(p,[{id:'software',op:'faster',other:'ad'}]);assert.equal(evaluate(p)[0].status,'出现反证');});
+test('收入同比与原报告一致',()=>assert.equal(growth(periods['2026'].facts.revenue).toFixed(2),'48.68'));
+test('历史快照不引用未来证据',()=>{assert.equal(evaluate([{id:'software',op:'up'}],periods['2025'].facts)[0].status,'证据不足');assert.equal(growth(periods['2025'].facts.revenue).toFixed(2),'28.07');});
+test('同一观点可同时包含支持和未知',()=>assert.deepEqual(evaluate([{id:'cash',op:'up'},{id:'leadership',op:'unknown'}]).map(x=>x.status),['获得支持','证据不足']));
+test('空值和负基数不生成同比',()=>{for(const prior of [null,0,-4])assert.equal(growth({current:1,prior}),null);assert.equal(growth({current:null,reportedGrowth:4}),null);});
+test('无效比较及未知指标拒绝',()=>{assert.equal(validPlan([{id:'cash',op:'faster',other:'cash'}]),false);assert.throws(()=>evaluate([{id:'new',op:'up'}]));});
+test('持仓比例与盈亏，缺分母不推算',()=>{assert.deepEqual(exposure(2000,30,35,200000),{value:60000,weight:0.3,pnl:-10000});assert.equal(exposure(2000,30,35,null).weight,null);assert.equal(exposure(null,30,35,200000),null);});
+test('直接交易请求提示换成可核验观点',()=>assert.equal(tradeRequest('是否买入同花顺'),true));

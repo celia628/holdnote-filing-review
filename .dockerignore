@@ -1,0 +1,5 @@
+.git
+.runtime
+.env
+.qa
+node_modules
