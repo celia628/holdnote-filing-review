@@ -10,7 +10,8 @@ export const facts = {
   research:{title:'研发投入',current:659089355.77,prior:580695229.82,page:16},
   ad:{title:'广告及互联网推广服务收入',current:1062306281.22,reportedGrowth:65.77,page:17},
   software:{title:'软件销售及维护收入',current:129780699.13,reportedGrowth:17.18,page:17},
-  leadership:{title:'同行市场份额',page:null}
+  leadership:{title:'同行市场份额',page:null},
+  uncovered:{title:'其他待核实指标',page:null}
 };
 export const examples=['营收还在增长，研发投入也在增加。','我原先认为软件销售增速超过广告业务。','我看重经营现金流，但还想知道市场份额是否领先。'];
 const training={
@@ -59,7 +60,7 @@ export function inferPlan(text){
   const a=retrieve(text.slice(0,cmp.index))[0],b=retrieve(text.slice(cmp.index+cmp[0].length))[0];
   if(a&&b&&a!==b)return [{id:a,op:/落后|慢|低/.test(cmp[0])?'slower':'faster',other:b}];
  }
- return (ids.length?ids:['leadership']).map(id=>({id,op:id==='leadership'||/明年|未来|加速|占比|翻倍|%|不再|没有|不增长|是否|[?？]/.test(text)?'unknown':/减少|下滑|收缩|下降/.test(text)?'down':/增长|增加|扩大|改善|上升/.test(text)?'up':'unknown'}));
+ return (ids.length?ids:['uncovered']).map(id=>({id,op:['leadership','uncovered'].includes(id)||/明年|未来|加速|占比|翻倍|%|不再|没有|不增长|是否|[?？]/.test(text)?'unknown':/减少|下滑|收缩|下降/.test(text)?'down':/增长|增加|扩大|改善|上升/.test(text)?'up':'unknown'}));
 }
 export function validPlan(plan){
  return Array.isArray(plan)&&plan.length>0&&plan.length<=7&&plan.every(p=>p&&Object.hasOwn(facts,p.id)&&Object.hasOwn(directions,p.op)&&(!['slower','faster'].includes(p.op)||(Object.hasOwn(facts,p.other)&&p.other!==p.id)));
